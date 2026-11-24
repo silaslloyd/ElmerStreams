@@ -12,8 +12,8 @@ import argparse
 
 parser = argparse.ArgumentParser()
 
-parser.add_argument("input_dir", help="Directory containing .result.* files")
-parser.add_argument("output_dir", help="Directory to save pickle files")
+parser.add_argument("input_dir", help="Directory containing pickle files")  # first input argument that is typed after PlotResults.py
+parser.add_argument("output_dir", help="Directory to save plot files")      # second input argument that is typed after PlotResults.py
 
 args = parser.parse_args()
 

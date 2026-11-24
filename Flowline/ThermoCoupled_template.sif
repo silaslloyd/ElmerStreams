@@ -346,22 +346,25 @@ Body Force 4 !2
   NodalCoordsBase 3 = Equals Coordinate 3
 
 
-    Melt Source = Variable "temperature loads", "Strain Heating Boundary Weights", "Friction Loads", "groundedmask", "Time", "Coordinate 2" ! input for hydrology solver
+  Melt Source = Variable "temperature loads", "Strain Heating Boundary Weights", "Friction Loads", "groundedmask", "Time", "Coordinate 2" ! input for hydrology solver
     Real LUA "getmeltrate(tx[0],tx[1],tx[2],tx[3],tx[4],W, W) + Source*tx[2]"
 
-    Melt Rate = Variable "temperature loads", "Strain Heating Boundary Weights", "Friction Loads", "groundedmask", "Time", "Coordinate 2"! input for hydrology solver
+  Melt Rate = Variable "temperature loads", "Strain Heating Boundary Weights", "Friction Loads", "groundedmask", "Time", "Coordinate 2"! input for hydrology solver
     Real LUA "getmeltrate(tx[0],tx[1],tx[2],tx[3],tx[4], W, W) + Source*tx[2]"
 
 
-    Effective Pressure Output = Variable "Water Sheet Thickness", "Stress 3"
+  Effective Pressure Output = Variable "Water Sheet Thickness", "Stress 3"
      Real Lua "N(tx[0], tx[1], N0, hr)"
 
-    Hydraulic Conductivity Output = Variable "Effective Pressure Output"
+  Hydraulic Conductivity Output = Variable "Effective Pressure Output"
     Real LUA "conductivity(tx[0])"
     
-    Water Sheet Thickness Passive = Variable "ColdTempMask"
+  Water Sheet Thickness Passive = Variable "ColdTempMask"
     Real Lua "-tx[0]"
    ! Passive Element Min Nodes = Integer 1
+
+  Hydraulic Potential Output = Variable "Phi0", "Effective Pressure"
+    Real LUA "tx[0] - tx[1]"
 End
 
 Body Force 5
@@ -945,6 +948,7 @@ Solver 17
   Exported Variable 3 = -dofs 3 "Water Flux"
   Exported Variable 4 = -dofs 1 "Hydraulic Conductivity Output"  ! defined in Materials section
   Exported Variable 5 = -dofs 1 -elem "x Water flux"
+  Exported Variable 6 = -dofs 1 "Hydraulic Potential Output"
 
   Nonlinear Update Exported Variables = Logical True
   Update Exported Variables = Logical True

@@ -29,7 +29,7 @@ name_pattern = base + "/" + ROOT_NAME + "*.pvtu"
 print(name_pattern)
 pvtu_files = sorted(glob.glob(name_pattern))        # list of pvtu files, at all times
 
-print(pvtu_files)
+#print(pvtu_files)
 
 def time_from_filename(vtu_filename):
     # Extract the time from the pvtu file name, ending in e.g. _t253.pvtu.
@@ -78,13 +78,14 @@ def read_one_file(vtu_filename,root_name,output_dir):
             bed_ids.append(nid)
 
     # Find the middle y value (so that we can take basal values along this centre line)
-    y_distinct = sorted(list(dict.fromkeys(yvals)))         # ordered list of distinct y values, e.g. [0.0, 500.0, 1000.0]
-    y_centre = y_distinct[int(np.ceil(len(y_distinct)/2))-1]  # the middle y value from the ordered list, e.g. 500.0
+    y_distinct = np.array(sorted(list(dict.fromkeys(yvals))))        # ordered list of distinct y values, e.g. [0.0, 500.0, 1000.0]
+    y_distinct = sorted([round(y) for y in y_distinct])
+    y_centre = y_distinct[int(np.ceil(len(y_distinct)/2))-1] #(max(y_distinct) + min(y_distinct))/2 #  # the middle y value from the ordered list, e.g. 500.0
 
     # Find indices of basal points that lie on the centre-line of the y plane
     bed_centre_ids = []
     for i in bed_ids:
-        if yvals[i] == y_centre:
+        if round(yvals[i]) == round(y_centre):
             bed_centre_ids.append(i)
 
     # Put the x coordinates of the basal nodes into a dictionary (key = node id)
@@ -182,8 +183,20 @@ def read_one_file(vtu_filename,root_name,output_dir):
 
     # Function that calculates the derivative of y with respect to x (using spline interpolation)
     def interpolate_derivative(y,x):
-        y_spline = interpolate.splrep(x, y, s=1)                        # spline interpolation of y
-        dydx = interpolate.splev(x, y_spline, der=1)       # dydx at original x values
+        # The interpolation is to a polynomial of degree k,
+        # which only works if there are more than k points in x.
+        # Therefore, if fewer than 4 points, use k=1 instead of the
+        # default k=3, and if there's only a single x point, set dydx=0
+        # (don't interpolate).
+        if len(x) == 1:
+            dydx = [0]
+        else:
+            if len(x) < 4:
+                k=1
+            else:
+                k = 3
+            y_spline = interpolate.splrep(x, y, s=1, k=k)                        # spline interpolation of y
+            dydx = interpolate.splev(x, y_spline, der=1)       # dydx at original x values
         return dydx
 
 
@@ -222,10 +235,10 @@ def read_one_file(vtu_filename,root_name,output_dir):
 
     # Save the nested dictionary of bed data using pickle
     t = time_from_filename(vtu_filename)    # extract time from pvtu filename
-    # base_out = os.path.normpath(output_dir)
-    # filename = base_out + "/" + root_name + "_t" + str(t).zfill(4) + ".pkl"
-    # with open(filename,'wb') as file:
-    #     pickle.dump(var_vals_bed,file)
+    base_out = os.path.normpath(output_dir)
+    filename = base_out + "/" + root_name + "_t" + str(t).zfill(4) + ".pkl"
+    with open(filename,'wb') as file:
+        pickle.dump(var_vals_bed,file)
 
     return t, var_vals_bed
 

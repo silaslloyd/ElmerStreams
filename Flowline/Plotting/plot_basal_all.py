@@ -13,6 +13,8 @@ import os
 from matplotlib.animation import FuncAnimation, PillowWriter
 import matplotlib.pyplot as plt
 
+# e.g. python3 plot_basal_all.py "OutputPickles" "ChristianFixFine" "OutputPlots"
+# Or use separate folders for each run: e.g. python3 plot_basal_all.py "OutputPickles/ChristianFixFine" "ChristianFixFine" "OutputPlots/ChristianFixFine"
 parser = argparse.ArgumentParser()
 parser.add_argument("input_dir", help="Directory in which the pickle output files are stored.")
 parser.add_argument("root_name", help="Root name of the pickle output files (without .pkl)")
