@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --output=./slurms/Flowline_slurm-%j.out
-#SBATCH --job-name="FineCareful"
+#SBATCH --job-name="freezeSwitch"
 #SBATCH --ntasks=512
 #SBATCH --time=72:00:00
 #SBATCH --mail-type=all
@@ -21,6 +21,15 @@ while [[ $# -gt 0 ]]; do
             ;;
         preEGU)
             MODE="preEGU"
+            ;;
+        freezeSwitch)
+            MODE="freezeSwitch"
+            ;;
+        limiters)
+            MODE="limiters"
+            ;;
+        hardSwitch)
+            MODE="hardSwitch"
         *)
             NAME="$1"
             ;;
@@ -67,16 +76,33 @@ echo""
 
 if [[ "$MODE" == "careful" ]]; then
         HYDROLOGY_SOLVER="sheetsolverhwCS.f90"
+        COLDTEMPMASK_SOLVER="ColdTempMaskSolver.f90"
+        SIF_TEMPLATE="ThermoCoupled_template.sif"
 elif [[ "$MODE" == "preEGU" ]]; then
         HYDROLOGY_SOLVER="sheetsolverhwpreEGU.f90"
+        COLDTEMPMASK_SOLVER="ColdTempMaskSolver.f90"
+        SIF_TEMPLATE="ThermoCoupled_template.sif"
 elif [[ "$MODE" == "sloppy" ]]; then
         HYDROLOGY_SOLVER="sheetsolverhw.f90"
+        COLDTEMPMASK_SOLVER="ColdTempMaskSolver.f90"
+        SIF_TEMPLATE="ThermoCoupled_template.sif"
+elif [[ "$MODE" == "freezeSwitch" ]]; then
+        HYDROLOGY_SOLVER="sheetsolverhwCS.f90"
+        COLDTEMPMASK_SOLVER="ColdTempMaskSolverNohw.f90"
+        SIF_TEMPLATE="ThermoCoupledNohw_template.sif"
+elif [[ "$MODE" == "limiters" ]]; then
+        HYDROLOGY_SOLVER="sheetsolverhwCS.f90"
+        COLDTEMPMASK_SOLVER="ColdTempMaskSolverNohw.f90"
+        SIF_TEMPLATE="ThermoCoupledLimiters_template.sif"
 fi
 
 echo "Compile hydrology solver"
 elmerf90 ./../SRC/$HYDROLOGY_SOLVER -o ./../SRC/SheetSolverhw.so
 #elmerf90 ./../SRC/sheetsolverhwpreEGU.f90 -o ./../SRC/SheetSolverhw.so
 echo "Done"
+
+echo "Compile coldtempmask solver"
+elmerf90 ./../SRC/COLDTEMPMASK_SOLVER -o ./../SRC/ColdTempSolver.so
 
 
 SCRIPT_FOLDER="./Initialisation"
@@ -94,7 +120,6 @@ echo "Done"
 echo ""
 echo "Running Full Thermo_Coupled run"
 
-SIF_TEMPLATE="ThermoCoupled_template.sif"
 SIF_FILE="${NAME}.sif"
 sed "s/__RUNNAME__/${NAME}/g" "${SIF_TEMPLATE}" > "${SIF_FILE}"
 mkdir -p "FlowlineTCScriptOutputs"
