@@ -623,7 +623,7 @@ End
 
 
 Solver 9
-  Exec Solver = "before timestep"
+  Exec Solver = "never" !"before timestep"
   Equation = ColdTempMask
   Procedure = "../SRC/ColdTempSolver.so" "ColdTempMaskSolver"
   Variable = "ColdTempMask"
@@ -750,8 +750,8 @@ Solver 12
   ! the contact algorithm (aka Dirichlet algorithm)
   !-----------------------------------------------------
   Stabilize = Logical True
-  !Apply Limiter = Logical True
-  Apply Limiter = Logical False
+  Apply Limiter = Logical True
+  !Apply Limiter = Logical False
 
   !Save Limiter = Logical True
   Exported Variable 1 = -dofs 1 "Rel Temperature"
@@ -908,8 +908,8 @@ End
 ! Hydrology solver (water sheet thickness)
 !-----------------------------------------
 Solver 17
- ! Exec Solver = "never"
-  Exec Solver = "After Timestep"
+  Exec Solver = "never"
+  !Exec Solver = "After Timestep"
   !Procedure =File "AdvectionDiffusion" "AdvectionDiffusionSolver"
   Equation = String "Sheet solver water sheet thickness"
   Variable = String "Water Sheet Thickness"   ! Variable directly outputted by solver ?
