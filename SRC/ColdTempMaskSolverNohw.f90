@@ -118,6 +118,15 @@ SUBROUTINE ColdTempMaskSolver(Model,Solver,dt,TransientSimulation)
   CALL FATAL(SolverName, "Pointer to Temperature not associated")
   END IF
 
+  MeltRateSol => VariableGet( Mesh % Variables, 'Melt Rate' )
+  IF ( ASSOCIATED( MeltRateSol ) ) THEN
+    MeltRatePerm     => MeltRateSol % Perm
+    MeltRateValues => MeltRateSol % Values
+    MeltRatePrev => MeltRateSol % PrevValues!(:,1)    ! Values from previous timestep? Or iteration?
+  ELSE
+  CALL FATAL(SolverName, "Pointer to Melt Rate not associated")
+  END IF
+
   SolverParams => GetSolverParams()
   toler = GetConstReal(SolverParams, 'Toler', Found)
   IF (.NOT.Found) THEN
@@ -150,7 +159,7 @@ CALL INFO( SolverName, 'setting vals', level=1 )
 
       ! If we assumed the node was TEMPERATE (i.e. mask value = +1)....
       IF (ColdTempPrev(ColdTempPerm(j)) .GE. 0.0_dp) THEN 
-       	IF (HwPrev(HwPerm(j),1) .LE. 0) THEN
+       	IF (MeltRatePrev(MeltRatePerm(j),1) .LE. 0) THEN
           ColdTempValues(ColdTempPerm(j)) = -1.0_dp     ! ... switch the mask to -1 (use COLD BC) for the next iteration/timestep (?) ...
         ELSE
           ColdTempValues(ColdTempPerm(j)) = 1.0_dp    ! ... otherwise, keep as +1 (use TEMP BC again).
