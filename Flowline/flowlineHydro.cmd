@@ -30,6 +30,7 @@ while [[ $# -gt 0 ]]; do
             ;;
         hardSwitch)
             MODE="hardSwitch"
+            ;;
         *)
             NAME="$1"
             ;;
@@ -89,7 +90,7 @@ elif [[ "$MODE" == "sloppy" ]]; then
 elif [[ "$MODE" == "freezeSwitch" ]]; then
         HYDROLOGY_SOLVER="sheetsolverhwCS.f90"
         COLDTEMPMASK_SOLVER="ColdTempMaskSolverNohw.f90"
-        SIF_TEMPLATE="ThermoCoupledNohw_template.sif"
+        SIF_TEMPLATE="ThermoCoupledCTwithm_template.sif"
 elif [[ "$MODE" == "limiters" ]]; then
         HYDROLOGY_SOLVER="sheetsolverhwCS.f90"
         COLDTEMPMASK_SOLVER="ColdTempMaskSolverNohw.f90"
@@ -102,7 +103,7 @@ elmerf90 ./../SRC/$HYDROLOGY_SOLVER -o ./../SRC/SheetSolverhw.so
 echo "Done"
 
 echo "Compile coldtempmask solver"
-elmerf90 ./../SRC/COLDTEMPMASK_SOLVER -o ./../SRC/ColdTempSolver.so
+elmerf90 ./../SRC/$COLDTEMPMASK_SOLVER -o ./../SRC/ColdTempSolver.so
 
 
 SCRIPT_FOLDER="./Initialisation"
