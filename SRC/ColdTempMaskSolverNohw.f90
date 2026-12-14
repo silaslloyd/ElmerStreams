@@ -63,9 +63,10 @@ SUBROUTINE ColdTempMaskSolver(Model,Solver,dt,TransientSimulation)
 
   SAVE AllocationsDone, dim, SolverName, toler, Tm
 
-  TYPE(Variable_t), POINTER :: TempSol, HwSol  ! These all 'point' to memory with different names elsewhere
+  TYPE(Variable_t), POINTER :: TempSol, HwSol, MeltRateSol  ! These all 'point' to memory with different names elsewhere
   REAL(KIND=dp), POINTER :: ColdTempValues(:), ColdTempPrev(:), TempValues(:), TempPrev(:), HwValues(:), HwPrev(:,:)
-  INTEGER, POINTER :: ColdTempPerm(:), TempPerm(:), HwPerm(:)   ! Used to match up node number with solution value at that node (not obvious due to how Elmer stores values)
+  REAL(KIND=dp), POINTER ::  MeltRateValues(:), MeltRatePrev(:,:)
+  INTEGER, POINTER :: ColdTempPerm(:), TempPerm(:), HwPerm(:), MeltRatePerm(:)   ! Used to match up node number with solution value at that node (not obvious due to how Elmer stores values)
 
   CHARACTER(LEN=MAX_NAME_LEN) :: SolverName = 'ColdTempMaskSolver'
 
@@ -173,9 +174,9 @@ CALL INFO( SolverName, 'setting vals', level=1 )
           ColdTempValues(ColdTempPerm(j)) = -1.0_dp               ! ... otherwise, keep as -1 (use cOLD BC again).
         END IF
       END IF
-      IF (ColdTempValues(ColdTempPerm(j)) .LE. 0) THEN
-        HwValues(HwPerm(j))  = 0.0001_dp
-      END IF
+      ! IF (ColdTempValues(ColdTempPerm(j)) .LE. 0) THEN
+      !  HwValues(HwPerm(j))  = 0.0001_dp
+      !END IF
     END DO
 
     
