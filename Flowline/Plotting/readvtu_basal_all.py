@@ -12,7 +12,7 @@ from collections import defaultdict
 
 
 # The script accepts 3 arguments, described in the parser below.
-# e.g. python3 readvtu_basal_all.py './../../../../import/tethys-3g-nfs-data/woods/ElmerStreams/VTUs/ChristianFixedFine/' 'ChristianFixedFine' 'OutputPickles'
+# e.g. python3 readvtu_basal_all.py './../../../../../../import/tethys-3g-nfs-data/woods/ElmerStreams/VTUs/ChristianFixedFine/' 'ChristianFixedFine' './../OutputPickles'
 parser = argparse.ArgumentParser()
 parser.add_argument("input_dir", help="Directory in which the .pvtu files are stored. Include ending /")
 parser.add_argument("root_name", help="Root name of the .pvtu files (without _t___.pvtu)")

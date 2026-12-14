@@ -14,7 +14,7 @@ from matplotlib.animation import FuncAnimation, PillowWriter
 import matplotlib.pyplot as plt
 
 # e.g. python3 plot_basal_all.py "OutputPickles" "ChristianFixFine" "OutputPlots"
-# Or use separate folders for each run: e.g. python3 plot_basal_all.py "OutputPickles/ChristianFixFine" "ChristianFixFine" "OutputPlots/ChristianFixFine"
+# Or use separate folders for each run: e.g. python3 plot_basal_all.py "./../OutputPickles/ChristianFixFine" "ChristianFixFine" "./../OutputPlots/ChristianFixFine"
 parser = argparse.ArgumentParser()
 parser.add_argument("input_dir", help="Directory in which the pickle output files are stored.")
 parser.add_argument("root_name", help="Root name of the pickle output files (without .pkl)")
@@ -122,9 +122,15 @@ def plot_timestep(frame_id, data_all, Timesteps):
         return satisfied_var
 
     x_temp = satisfies_condition(x_bed, ctmask, 0)      # x coordimates of temperate bed nodes
-    x_first_temp = min(np.array(x_temp))                # x coordinate of first temperate bed node
+    if len(np.array(x_temp)) > 0:
+        x_first_temp = min(np.array(x_temp))                # x coordinate of first temperate bed node
+    else:
+        x_first_temp = np.empty((1,1))
     x_cold = satisfies_condition(x_bed, -np.array(ctmask), 0)
-    x_last_cold = max(np.array(x_cold))
+    if len(np.array(x_cold))>0:
+        x_last_cold = max(np.array(x_cold))
+    else:
+        x_last_cold = np.empty((1,1))
 
 
     x_grounded = grounded(x_bed, gm)
@@ -144,6 +150,7 @@ def plot_timestep(frame_id, data_all, Timesteps):
     ax[4].plot(grounded(x_bed,gm),grounded(melt,gm))
     ax[4].set_xticks([])
     ax[4].set_ylabel('m (m/yr)')
+    #ax[4].set_ylim(-0.006,0.006)
 
     #ax[2].clear
     ax[2].plot(grounded(x_bed,gm),grounded(hw,gm))
@@ -169,8 +176,10 @@ def plot_timestep(frame_id, data_all, Timesteps):
     ax[5].legend()
 
     for i in range(0,num_plots):
-        ax[i].axvline(x_first_temp,linewidth=1,color='k',linestyle='--')
-        ax[i].axvline(x_last_cold,linewidth=1,color='k',linestyle='--')
+        if not x_first_temp.size == 0:
+            ax[i].axvline(x_first_temp,linewidth=1,color='k',linestyle='--')
+        if not x_last_cold.size == 0:
+            ax[i].axvline(x_last_cold,linewidth=1,color='k',linestyle='--')
 
     base_out = os.path.normpath(OUTPUT_DIR)
     save_name_root = base_out + "/" + ROOT_NAME
