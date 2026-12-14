@@ -4,6 +4,7 @@
 !InitialiseT1.sif
 !InitialiseVel.sif
 !ThermoCoupled_template.sif
+!*_template.sif
 
 footprint/
 OutputPickles/
