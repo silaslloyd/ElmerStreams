@@ -63,10 +63,10 @@ SUBROUTINE ColdTempMaskSolver(Model,Solver,dt,TransientSimulation)
 
   SAVE AllocationsDone, dim, SolverName, toler, Tm
 
-  TYPE(Variable_t), POINTER :: TempSol, HwSol, MeltRateSol  ! These all 'point' to memory with different names elsewhere
-  REAL(KIND=dp), POINTER :: ColdTempValues(:), ColdTempPrev(:), TempValues(:), TempPrev(:), HwValues(:), HwPrev(:,:)
-  REAL(KIND=dp), POINTER ::  MeltRateValues(:), MeltRatePrev(:,:)
-  INTEGER, POINTER :: ColdTempPerm(:), TempPerm(:), HwPerm(:), MeltRatePerm(:)   ! Used to match up node number with solution value at that node (not obvious due to how Elmer stores values)
+  TYPE(Variable_t), POINTER :: TempSol, MeltRateSol  ! These all 'point' to memory with different names elsewhere
+  REAL(KIND=dp), POINTER :: ColdTempValues(:), ColdTempPrev(:), TempValues(:), TempPrev(:) !, HwValues(:), HwPrev(:,:)
+  REAL(KIND=dp), POINTER ::  MeltRateValues(:), MeltRatePrev(:)
+  INTEGER, POINTER :: ColdTempPerm(:), TempPerm(:), MeltRatePerm(:)   ! Used to match up node number with solution value at that node (not obvious due to how Elmer stores values)
 
   CHARACTER(LEN=MAX_NAME_LEN) :: SolverName = 'ColdTempMaskSolver'
 
@@ -101,14 +101,14 @@ SUBROUTINE ColdTempMaskSolver(Model,Solver,dt,TransientSimulation)
     END IF
 
 
-  HwSol => VariableGet( Mesh % Variables, 'Water Sheet Thickness' )
-  IF ( ASSOCIATED( HwSol ) ) THEN
-    HwPerm     => HwSol % Perm
-    HwValues => HwSol % Values
-    HwPrev => HwSol % PrevValues!(:,1)    ! Values from previous timestep? Or iteration?
-  ELSE
-  CALL FATAL(SolverName, "Pointer to Water Sheet Thickness not associated")
-  END IF
+  ! HwSol => VariableGet( Mesh % Variables, 'Water Sheet Thickness' )
+  ! IF ( ASSOCIATED( HwSol ) ) THEN
+  !   HwPerm     => HwSol % Perm
+  !   HwValues => HwSol % Values
+  !   HwPrev => HwSol % PrevValues!(:,1)    ! Values from previous timestep? Or iteration?
+  ! ELSE
+  ! CALL FATAL(SolverName, "Pointer to Water Sheet Thickness not associated")
+  ! END IF
 
   TempSol => VariableGet( Mesh % Variables, 'Temperature' )
   IF ( ASSOCIATED( TempSol ) ) THEN
@@ -123,7 +123,8 @@ SUBROUTINE ColdTempMaskSolver(Model,Solver,dt,TransientSimulation)
   IF ( ASSOCIATED( MeltRateSol ) ) THEN
     MeltRatePerm     => MeltRateSol % Perm
     MeltRateValues => MeltRateSol % Values
-    MeltRatePrev => MeltRateSol % PrevValues!(:,1)    ! Values from previous timestep? Or iteration?
+    MeltRatePrev => MeltRateSol % PrevValues(:,1)    ! Values from previous timestep? Or iteration?
+    IF ( .NOT. ASSOCIATED(MeltRatePrev)) CALL FATAL(SolverName, "Pointer to previous Melt Rate vals not associated")
   ELSE
   CALL FATAL(SolverName, "Pointer to Melt Rate not associated")
   END IF
@@ -160,7 +161,7 @@ CALL INFO( SolverName, 'setting vals', level=1 )
 
       ! If we assumed the node was TEMPERATE (i.e. mask value = +1)....
       IF (ColdTempPrev(ColdTempPerm(j)) .GE. 0.0_dp) THEN 
-       	IF (MeltRatePrev(MeltRatePerm(j),1) .LE. 0) THEN
+       	IF (MeltRatePrev(MeltRatePerm(j)) .LE. 0.0_dp) THEN
           ColdTempValues(ColdTempPerm(j)) = -1.0_dp     ! ... switch the mask to -1 (use COLD BC) for the next iteration/timestep (?) ...
         ELSE
           ColdTempValues(ColdTempPerm(j)) = 1.0_dp    ! ... otherwise, keep as +1 (use TEMP BC again).
