@@ -73,7 +73,13 @@ SUBROUTINE ColdTempMaskSolver(Model,Solver,dt,TransientSimulation)
   PointerToVariable => Solver % Variable           ! Points to the ColdTempMask variable
   ColdTempPerm => PointerToVariable % Perm         ! Identifier for which of the variable values is the value for a given node
   ColdTempValues => PointerToVariable % Values     ! Values of ColdTempMask
-  ColdTempPrev => PointerToVariable % PrevValues(:,1)   ! Values from previous timestep (or iteration?)
+  ! Test the parent array (PrevValues), not the slice (PrevValues(:,1)), to see if associated
+  IF ( ASSOCIATED( PointerToVariable % PrevValues ) ) THEN
+    ColdTempPrev => PointerToVariable % PrevValues(:,1)   ! Values from previous timestep
+  ELSE
+    CALL Info(SolverName, 'No PrevValues for coldtempmask, using current values', Level=5)
+    ColdTempPrev => PointerToVariable % Values
+  END IF
 
   Mesh => Solver % Mesh
 
@@ -114,7 +120,12 @@ SUBROUTINE ColdTempMaskSolver(Model,Solver,dt,TransientSimulation)
   IF ( ASSOCIATED( TempSol ) ) THEN
     TempPerm     => TempSol % Perm
     TempValues => TempSol % Values
-    TempPrev => TempSol % PrevValues(:,1)    ! Values from previous timestep? Or iteration?
+    IF ( ASSOCIATED( TempSol % PrevValues ) ) THEN
+      TempPrev => TempSol % PrevValues(:,1)    ! Values from previous timestep
+    ELSE
+      CALL Info(SolverName, 'No PrevValues for Temperature, using current values', Level=5)
+      TempPrev => TempSol % Values
+    END IF
   ELSE
   CALL FATAL(SolverName, "Pointer to Temperature not associated")
   END IF
@@ -123,8 +134,12 @@ SUBROUTINE ColdTempMaskSolver(Model,Solver,dt,TransientSimulation)
   IF ( ASSOCIATED( MeltRateSol ) ) THEN
     MeltRatePerm     => MeltRateSol % Perm
     MeltRateValues => MeltRateSol % Values
-    MeltRatePrev => MeltRateSol % PrevValues(:,1)    ! Values from previous timestep? Or iteration?
-    IF ( .NOT. ASSOCIATED(MeltRatePrev)) CALL FATAL(SolverName, "Pointer to previous Melt Rate vals not associated")
+    IF ( ASSOCIATED( MeltRateSol % PrevValues ) ) THEN
+      MeltRatePrev => MeltRateSol % PrevValues(:,1)    ! Values from previous timestep
+    ELSE
+      CALL Info(SolverName, 'No PrevValues for Melt Rate, using current values', Level=5)
+      MeltRatePrev => MeltRateSol % Values
+    END IF
   ELSE
   CALL FATAL(SolverName, "Pointer to Melt Rate not associated")
   END IF
@@ -160,16 +175,12 @@ CALL INFO( SolverName, 'setting vals', level=1 )
       ! IF (j==0) CYCLE
 
       ! If we assumed the node was TEMPERATE (i.e. mask value = +1)....
-      IF (ColdTempPrev(ColdTempPerm(j)) .GE. 0.0_dp) THEN
-        IF (ASSOCIATED(MeltRatePrev)) THEN        ! TEST!!!
-          IF (MeltRatePrev(MeltRatePerm(j)) .LE. 0.0_dp) THEN
-            ColdTempValues(ColdTempPerm(j)) = -1.0_dp     ! ... switch the mask to -1 (use COLD BC) for the next iteration/timestep (?) ...
-          ELSE
-            ColdTempValues(ColdTempPerm(j)) = 1.0_dp    ! ... otherwise, keep as +1 (use TEMP BC again).
-          END IF
-        ELSE   ! TEST!!!
-          ColdTempValues(ColdTempPerm(j)) = ColdTempPrev(ColdTempPerm(j))   ! TEST!!!
-        END IF   ! TEST!!!
+      IF (ColdTempPrev(ColdTempPerm(j)) .GE. 0.0_dp) THEN 
+       	IF (MeltRatePrev(MeltRatePerm(j)) .LE. 0.0_dp) THEN
+          ColdTempValues(ColdTempPerm(j)) = -1.0_dp     ! ... switch the mask to -1 (use COLD BC) for the next iteration/timestep (?) ...
+        ELSE
+          ColdTempValues(ColdTempPerm(j)) = 1.0_dp    ! ... otherwise, keep as +1 (use TEMP BC again).
+        END IF
 
       ! If we assumed the node was COLD (i.e. mask value = -1)...
       ELSE IF (ColdTempPrev(ColdTempPerm(j)) .LE. 0.0_dp) THEN
