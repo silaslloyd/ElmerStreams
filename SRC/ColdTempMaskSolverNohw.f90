@@ -160,12 +160,16 @@ CALL INFO( SolverName, 'setting vals', level=1 )
       ! IF (j==0) CYCLE
 
       ! If we assumed the node was TEMPERATE (i.e. mask value = +1)....
-      IF (ColdTempPrev(ColdTempPerm(j)) .GE. 0.0_dp) THEN 
-       	IF (MeltRatePrev(MeltRatePerm(j)) .LE. 0.0_dp) THEN
-          ColdTempValues(ColdTempPerm(j)) = -1.0_dp     ! ... switch the mask to -1 (use COLD BC) for the next iteration/timestep (?) ...
-        ELSE
-          ColdTempValues(ColdTempPerm(j)) = 1.0_dp    ! ... otherwise, keep as +1 (use TEMP BC again).
-        END IF
+      IF (ColdTempPrev(ColdTempPerm(j)) .GE. 0.0_dp) THEN
+        IF (ASSOCIATED(MeltRatePrev)) THEN        ! TEST!!!
+          IF (MeltRatePrev(MeltRatePerm(j)) .LE. 0.0_dp) THEN
+            ColdTempValues(ColdTempPerm(j)) = -1.0_dp     ! ... switch the mask to -1 (use COLD BC) for the next iteration/timestep (?) ...
+          ELSE
+            ColdTempValues(ColdTempPerm(j)) = 1.0_dp    ! ... otherwise, keep as +1 (use TEMP BC again).
+          END IF
+        ELSE   ! TEST!!!
+          ColdTempValues(ColdTempPerm(j)) = ColdTempPrev(ColdTempPerm(j))   ! TEST!!!
+        END IF   ! TEST!!!
 
       ! If we assumed the node was COLD (i.e. mask value = -1)...
       ELSE IF (ColdTempPrev(ColdTempPerm(j)) .LE. 0.0_dp) THEN
